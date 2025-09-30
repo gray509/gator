@@ -1,0 +1,51 @@
+package main
+
+import (
+	"database/sql"
+	"fmt"
+	"os"
+
+	"github.com/gray509/rss/internal/config"
+	"github.com/gray509/rss/internal/database"
+	_ "github.com/lib/pq"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		fmt.Println("not enough arguments")
+		os.Exit(1)
+	}
+	userCommand := os.Args[1]
+	usersArgs := os.Args[2:]
+
+	cfg, err := config.Read()
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	db, err0 := sql.Open("postgres", cfg.Db_url)
+	if err0 != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	dbQueries := database.New(db)
+	s := state{
+		Cfg: &cfg,
+		db:  dbQueries,
+	}
+
+	commands := commands{
+		handler: make(map[string]func(*state, command) error),
+	}
+
+	// login handler
+	commands.register("login", handlerLogin)
+	commands.register("register", handlerRegister)
+
+	err1 := commands.run(&s, command{name: userCommand, args: usersArgs})
+	if err1 != nil {
+		fmt.Println(err1)
+		os.Exit(1)
+	}
+
+}
