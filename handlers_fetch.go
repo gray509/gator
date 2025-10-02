@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/xml"
+	"fmt"
 	"html"
 	"io"
 	"net/http"
@@ -58,4 +59,14 @@ func fetchFeed(ctx context.Context, feedURL string) (*RSSFeed, error) {
 	}
 
 	return &rssFeed, nil
+}
+
+func handlerFetchXml(s *state, cmd command) error {
+	rssFeedUrl := "https://www.wagslane.dev/index.xml"
+	rssFeed, err := fetchFeed(context.Background(), rssFeedUrl)
+	if err != nil {
+		return err
+	}
+	fmt.Println(rssFeed)
+	return nil
 }

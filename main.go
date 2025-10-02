@@ -44,10 +44,11 @@ func main() {
 	commands.register("reset", handlerReset)
 	commands.register("users", handlerGetUser)
 	commands.register("agg", handlerFetchXml)
-	commands.register("addfeed", handlerAddFeed)
+	commands.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	commands.register("feeds", handlerListFeeds)
-	commands.register("follow", handlerFollowFeed)
+	commands.register("follow", middlewareLoggedIn(handlerFollowFeed))
 	commands.register("following", handlerFollowing)
+	commands.register("unfollow", middlewareLoggedIn(handlerUnFollowFeed))
 	// run commands
 	err1 := commands.run(&s, command{commandName: userCommand, args: usersArgs})
 	if err1 != nil {

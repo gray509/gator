@@ -1,4 +1,4 @@
-module github.com/gray509/rss
+module github.com/gray509/gator
 
 go 1.25.0
 
