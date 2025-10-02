@@ -49,6 +49,7 @@ func main() {
 	commands.register("follow", middlewareLoggedIn(handlerFollowFeed))
 	commands.register("following", handlerFollowing)
 	commands.register("unfollow", middlewareLoggedIn(handlerUnFollowFeed))
+	commands.register("browse", middlewareLoggedIn(handlerBrowse))
 	// run commands
 	err1 := commands.run(&s, command{commandName: userCommand, args: usersArgs})
 	if err1 != nil {

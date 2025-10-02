@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"html"
 	"io"
-	"log"
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/gray509/gator/internal/database"
 )
 
@@ -104,9 +104,38 @@ func scrapeFeeds(s *state) error {
 	}); err != nil {
 		return err
 	}
+	// save post
 	for _, item := range rssFeed.Channel.Item {
 		fmt.Printf("Found post: %s\n", item.Title)
+		nullB := true
+		if item.Description == "" {
+			nullB = false
+		}
+		des := sql.NullString{
+			String: item.Description,
+			Valid:  nullB,
+		}
+
+		pubTime, err := time.Parse(time.RFC1123, item.PubDate)
+		if err != nil {
+			fmt.Println("err converting string to time")
+			return err
+		}
+		_, err = s.db.CreatePost(context.Background(), database.CreatePostParams{
+			ID:          uuid.New(),
+			CreatedAt:   time.Now().UTC(),
+			UpdatedAt:   time.Now().UTC(),
+			Title:       item.Title,
+			Url:         item.Link,
+			Description: des,
+			PublishedAt: pubTime,
+			FeedID:      feed.ID,
+		})
+		if err != nil {
+
+			return err
+		}
 	}
-	log.Printf("Feed %s collected, %v posts found", feed.Name, len(rssFeed.Channel.Item))
+	fmt.Println()
 	return nil
 }
