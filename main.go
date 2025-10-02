@@ -38,11 +38,18 @@ func main() {
 		handler: make(map[string]func(*state, command) error),
 	}
 
-	// login handler
+	// registers handlers
 	commands.register("login", handlerLogin)
 	commands.register("register", handlerRegister)
-
-	err1 := commands.run(&s, command{name: userCommand, args: usersArgs})
+	commands.register("reset", handlerReset)
+	commands.register("users", handlerGetUser)
+	commands.register("agg", handlerFetchXml)
+	commands.register("addfeed", handlerAddFeed)
+	commands.register("feeds", handlerListFeeds)
+	commands.register("follow", handlerFollowFeed)
+	commands.register("following", handlerFollowing)
+	// run commands
+	err1 := commands.run(&s, command{commandName: userCommand, args: usersArgs})
 	if err1 != nil {
 		fmt.Println(err1)
 		os.Exit(1)

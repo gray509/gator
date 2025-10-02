@@ -8,6 +8,13 @@ VALUES (
 )
 RETURNING *;
 
--- name: GetUser :many
+-- name: GetUsers :many
 SELECT name
 FROM users;
+
+-- name: ResetUserTable :exec
+DELETE FROM users;
+
+
+-- name: GetUser :one
+SELECT * From users WHERE name = $1;

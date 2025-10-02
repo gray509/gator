@@ -14,8 +14,8 @@ type state struct {
 }
 
 type command struct {
-	name string
-	args []string
+	commandName string
+	args        []string
 }
 
 type commands struct {
@@ -23,9 +23,9 @@ type commands struct {
 }
 
 func (c *commands) run(s *state, cmd command) error {
-	f, ok := c.handler[cmd.name]
+	f, ok := c.handler[cmd.commandName]
 	if !ok {
-		fmt.Println(cmd.name)
+		fmt.Println(cmd.commandName)
 		return errors.New("command not found")
 	}
 	return f(s, cmd)
