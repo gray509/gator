@@ -9,7 +9,13 @@ Before you begin, ensure you have the following installed:
 - [Go](https://go.dev/dl/) (version 1.20+ recommended)
 - [PostgreSQL](https://www.postgresql.org/download/)
 
-### Available Commands
+## Configuration
+Gator requires a configuration file. Create a .gatorconfig.json file in your home directory with the following structure:
+`{
+  "db_url": "postgres://username:password@localhost:5432/dbname?sslmode=disable"
+}`
+
+## Available Commands
 
 - `register <username>` – Register a new user.
 - `login <username>` – Log in as an existing user.
@@ -22,3 +28,7 @@ Before you begin, ensure you have the following installed:
 - `following` – List feeds the logged-in user is following.
 - `unfollow <url>` – Unfollow a feed by its Url (requires login).
 - `browse [number of post u see]` – Browse recent posts from the feeds you follow (requires login).
+
+## Build and run 
+`go build -o gator
+./gator`
