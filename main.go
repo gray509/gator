@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/gray509/rss/internal/config"
-	"github.com/gray509/rss/internal/database"
+	"github.com/gray509/gator/internal/config"
+	"github.com/gray509/gator/internal/database"
 	_ "github.com/lib/pq"
 )
 
@@ -43,7 +43,7 @@ func main() {
 	commands.register("register", handlerRegister)
 	commands.register("reset", handlerReset)
 	commands.register("users", handlerGetUser)
-	commands.register("agg", handlerFetchXml)
+	commands.register("agg", handleAggregator)
 	commands.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	commands.register("feeds", handlerListFeeds)
 	commands.register("follow", middlewareLoggedIn(handlerFollowFeed))

@@ -2,11 +2,16 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"encoding/xml"
 	"fmt"
 	"html"
 	"io"
+	"log"
 	"net/http"
+	"time"
+
+	"github.com/gray509/gator/internal/database"
 )
 
 type RSSFeed struct {
@@ -61,12 +66,47 @@ func fetchFeed(ctx context.Context, feedURL string) (*RSSFeed, error) {
 	return &rssFeed, nil
 }
 
-func handlerFetchXml(s *state, cmd command) error {
-	rssFeedUrl := "https://www.wagslane.dev/index.xml"
-	rssFeed, err := fetchFeed(context.Background(), rssFeedUrl)
+func handleAggregator(s *state, cmd command) error {
+	time_betw_reqs, err := time.ParseDuration(cmd.args[0])
 	if err != nil {
 		return err
 	}
-	fmt.Println(rssFeed)
+	ticker := time.NewTicker(time_betw_reqs)
+
+	for ; ; <-ticker.C {
+		err := scrapeFeeds(s)
+		if err != nil {
+			return err
+		}
+	}
+}
+
+func scrapeFeeds(s *state) error {
+	feed, err := s.db.GetNextFeedToFetch(context.Background())
+	if err != nil {
+		return err
+	}
+
+	// fetching feed
+	rssFeed, err := fetchFeed(context.Background(), feed.Url)
+	if err != nil {
+		return err
+	}
+	// setting time
+	t := sql.NullTime{
+		Time:  time.Now().UTC(),
+		Valid: true,
+	}
+	// marking fetched
+	if err := s.db.MarkFeedFetched(context.Background(), database.MarkFeedFetchedParams{
+		LastFetchedAt: t,
+		ID:            feed.ID,
+	}); err != nil {
+		return err
+	}
+	for _, item := range rssFeed.Channel.Item {
+		fmt.Printf("Found post: %s\n", item.Title)
+	}
+	log.Printf("Feed %s collected, %v posts found", feed.Name, len(rssFeed.Channel.Item))
 	return nil
 }

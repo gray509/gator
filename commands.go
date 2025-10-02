@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/gray509/rss/internal/config"
-	"github.com/gray509/rss/internal/database"
+	"github.com/gray509/gator/internal/config"
+	"github.com/gray509/gator/internal/database"
 )
 
 type state struct {

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/gray509/rss/internal/database"
+	"github.com/gray509/gator/internal/database"
 )
 
 func handlerLogin(s *state, cmd command) error {

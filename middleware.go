@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	"github.com/gray509/rss/internal/database"
+	"github.com/gray509/gator/internal/database"
 )
 
 func middlewareLoggedIn(handler func(s *state, cmd command, user database.User) error) func(*state, command) error {
